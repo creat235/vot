@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>বাংলাদেশ ইলেকট্রনিক ভোটিং সিস্টেম</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --green:#006a4e;
+  --red:#d62828;
+  --bg:#f4f6f8;
+  --text:#222;
+}
+
+*{box-sizing:border-box;font-family:'Hind Siliguri',sans-serif}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+}
+
+header{
+  background:linear-gradient(90deg,var(--green),var(--red));
+  color:#fff;
+  padding:18px;
+  text-align:center;
+}
+
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;font-size:14px}
+
+.container{
+  max-width:900px;
+  margin:auto;
+  padding:20px;
+}
+
+.section{display:none}
+.section.active{display:block}
+
+.card{
+  background:#fff;
+  border-radius:10px;
+  padding:22px;
+  box-shadow:0 12px 35px rgba(0,0,0,.08);
+}
+
+button{
+  padding:10px 18px;
+  border:none;
+  border-radius:6px;
+  background:var(--green);
+  color:#fff;
+  cursor:pointer;
+  font-size:15px;
+}
+button.red{background:var(--red)}
+button:disabled{opacity:.6}
+
+input,select{
+  width:100%;
+  padding:10px;
+  margin-bottom:14px;
+  border-radius:6px;
+  border:1px solid #ccc;
+}
+
+.candidates{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:22px;
+}
+
+.candidate{
+  border:2px solid #e0e0e0;
+  padding:20px;
+  text-align:center;
+  border-radius:10px;
+}
+
+.symbol{font-size:54px}
+
+footer{
+  text-align:center;
+  padding:15px;
+  font-size:13px;
+  opacity:.7;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>বাংলাদেশ ইলেকট্রনিক ভোটিং সিস্টেম</h1>
+  <p>নিরাপদ • স্বচ্ছ • আধুনিক ভোটিং ব্যবস্থা</p>
+</header>
+
+<div class="container">
+
+<!-- Page 1 -->
+<div class="section active" id="s1">
+  <div class="card">
+    <h2>ভোট প্রদান শুরু করুন</h2>
+    <button onclick="go(2)">ভোট দিন</button>
+  </div>
+</div>
+
+<!-- Page 2 -->
+<div class="section" id="s2">
+  <div class="card">
+    <h3>ভোটার তথ্য</h3>
+    <input id="voterName" placeholder="আপনার নাম লিখুন">
+    <select id="division" onchange="loadDistricts()">
+      <option value="">Division নির্বাচন করুন</option>
+      <option>Dhaka</option><option>Chattogram</option><option>Rajshahi</option>
+      <option>Khulna</option><option>Barishal</option><option>Sylhet</option>
+      <option>Rangpur</option><option>Mymensingh</option>
+    </select>
+    <select id="district">
+      <option value="">District নির্বাচন করুন</option>
+    </select>
+    <button onclick="nextVote()">পরবর্তী</button>
+  </div>
+</div>
+
+<!-- Page 3 -->
+<div class="section" id="s3">
+  <div class="card">
+    <h3>আপনার ভোট প্রদান করুন</h3>
+    <div class="candidates">
+      <div class="candidate">
+        <div class="symbol">🟢</div>
+        <h4>দাঁড়িপাল্লা</h4>
+        <p>Candidate A</p>
+        <button onclick="vote('A')">ভোট দিন</button>
+      </div>
+      <div class="candidate">
+        <div class="symbol">🌾</div>
+        <h4>ধানের শীষ</h4>
+        <p>Candidate B</p>
+        <button class="red" onclick="vote('B')">ভোট দিন</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Page 4 -->
+<div class="section" id="s4">
+  <div class="card">
+    <h2 id="thanksText"></h2>
+    <p>আপনার ভোট সফলভাবে গ্রহণ করা হয়েছে</p>
+  </div>
+</div>
+
+</div>
+
+<footer>
+Inspired by Bangladesh Voting System
+</footer>
+
+<script>
+const districts={
+Dhaka:["Dhaka","Gazipur","Narayanganj","Tangail","Manikganj","Munshiganj","Narsingdi","Faridpur","Gopalganj","Kishoreganj","Madaripur","Rajbari","Shariatpur"],
+Chattogram:["Chattogram","Cox's Bazar","Cumilla","Feni","Noakhali","Lakshmipur","Chandpur","Bandarban","Khagrachari","Rangamati","Brahmanbaria"],
+Rajshahi:["Rajshahi","Bogura","Joypurhat","Naogaon","Natore","Chapainawabganj","Pabna","Sirajganj"],
+Khulna:["Khulna","Jessore","Satkhira","Bagerhat","Narail","Jhenaidah","Chuadanga","Meherpur","Kushtia","Magura"],
+Barishal:["Barishal","Bhola","Jhalokathi","Patuakhali","Pirojpur","Barguna"],
+Sylhet:["Sylhet","Habiganj","Moulvibazar","Sunamganj"],
+Rangpur:["Rangpur","Dinajpur","Kurigram","Gaibandha","Nilphamari","Lalmonirhat","Panchagarh","Thakurgaon"],
+Mymensingh:["Mymensingh","Jamalpur","Netrokona","Sherpur"]
+};
+
+function go(n){
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.getElementById("s"+n).classList.add("active");
+}
+
+function loadDistricts(){
+  let d=division.value;
+  district.innerHTML="<option value=''>District নির্বাচন করুন</option>";
+  if(districts[d]){
+    districts[d].forEach(x=>{
+      district.innerHTML+=`<option>${x}</option>`;
+    });
+  }
+}
+
+function nextVote(){
+  if(!voterName.value||!division.value||!district.value){
+    alert("সব তথ্য পূরণ করুন");
+    return;
+  }
+  if(localStorage.getItem("voted")){
+    alert("এই ব্রাউজার থেকে ইতিমধ্যে ভোট দেওয়া হয়েছে");
+    return;
+  }
+  go(3);
+}
+
+function vote(c){
+  if(!confirm("আপনি কি নিশ্চিত আপনার ভোট?")) return;
+  localStorage.setItem("voted",true);
+  document.getElementById("thanksText").innerText=
+    "ধন্যবাদ, " + voterName.value;
+  go(4);
+}
+</script>
+
+</body>
+</html>
